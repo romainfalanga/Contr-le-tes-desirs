@@ -62,7 +62,8 @@ async function raisonsDe(env, data, nom, pourquoi, dejaFait) {
   const mots = keywordSchemas(pourquoi);
   if (dejaFait || !pourquoi || pourquoi.trim().length < 20 || !IA.iaDisponible(env)) return mots;
   if (!IA.consommer(data, 'sonnet')) return mots;
-  try { return [...new Set([...mots, ...await IA.lireRaisons(env, nom, pourquoi)])]; } catch (e) { return mots; }
+  // Quand l'IA répond, sa lecture remplace le repérage par mots-clés, moins fiable.
+  try { return await IA.lireRaisons(env, nom, pourquoi); } catch (e) { return mots; }
 }
 
 function ajouterDesir(data, activite, label, intensite, schemas, pourquoi) {

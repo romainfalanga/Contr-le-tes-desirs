@@ -10,7 +10,7 @@ vitesse|La vitesse et les sensations|Aller vite, ressentir des sensations fortes
 adresse|L'adresse du geste|Réussir un geste précis avec son corps|adresse,geste,coordination,dextérité,habileté,technique gestuelle
 risque|La prise de risque|Le danger maîtrisé, l'adrénaline|risque,danger,adrénaline,frisson,peur
 nature|La nature et le plein air|Être dehors, au contact du vivant|nature,dehors,plein air,forêt,montagne,mer,extérieur,paysage
-sens|Le plaisir des sens|Goûter, sentir, toucher|goût,saveur,odeur,sentir,toucher,manger,déguster,texture
+sens|Le plaisir des sens|Goûter, sentir, toucher|goût,saveur,odeur,toucher,manger,déguster,texture
 calme|Le calme|S'apaiser, ralentir, se détendre|calme,détente,détendre,apaise,relax,tranquille,repos,zen,paisible
 reflexion|La réflexion pure|Penser longuement, sans rien d'autre que sa tête|réfléchir,réflexion,penser,cérébral,intellectuel,cogiter
 strategie|La stratégie|Construire un plan d'ensemble pour atteindre un but|stratégie,stratégique,plan,planifier,long terme
@@ -22,11 +22,11 @@ analyse|L'analyse|Observer, décortiquer, comprendre pourquoi|analyser,analyse,o
 apprentissage|Le plaisir d'apprendre|Découvrir des connaissances, comprendre|apprendre,savoir,connaissance,comprendre,culture,instruire
 curiosite|La découverte|Explorer, tomber sur de l'inconnu|découvrir,découverte,explorer,curiosité,curieux,nouveau,inconnu
 langage|Les mots et le langage|Jouer avec la langue, bien dire|mots,langue,langage,écrire,parler,vocabulaire,style
-determinisme|Tout dépend de soi|Aucun hasard : le résultat ne tient qu'à ce que l'on fait|sans hasard,pas de hasard,dépend de moi,mérite,pure
+determinisme|Tout dépend de soi|Aucun hasard : le résultat ne tient qu'à ce que l'on fait|sans hasard,pas de hasard,dépend de moi,mérite
 hasard|Le hasard|La chance, l'imprévu, le suspense du tirage|hasard,chance,aléatoire,surprise,loterie
 progression|La progression|Devenir meilleur, sentir que l'on maîtrise de plus en plus|progresser,progrès,progression,s'améliorer,meilleur,maîtrise,niveau
 competition|La compétition|Se mesurer aux autres, gagner|gagner,compétition,victoire,battre,affronter,se mesurer,classement
-defi|Le défi|Se confronter à quelque chose de difficile|défi,difficile,difficulté,challenge,dur,exigeant
+defi|Le défi|Se confronter à quelque chose de difficile|défi,difficile,difficulté,challenge,exigeant
 plan_reussi|Le plan qui réussit|Préparer quelque chose et le voir fonctionner|plan qui,ça marche,fonctionne,préparer,aboutir,résultat,réussir un projet
 precision|La précision|Le soin du détail, la rigueur|précis,précision,détail,rigueur,minutie,soigné,exact
 regularite|La régularité|Le rituel, le rendez-vous avec soi-même|routine,rituel,régulier,habitude,chaque jour,quotidien
@@ -34,15 +34,15 @@ collection|Compléter et collectionner|Accumuler, compléter une série, tout av
 controle|Maîtriser un système|Gérer, organiser, optimiser quelque chose|gérer,gestion,optimiser,organiser,contrôle,maîtriser,système
 autonomie|L'autonomie|Ne dépendre que de soi, être seul maître à bord|seul,autonomie,indépendant,liberté,libre,à mon rythme
 equipe|Le jeu en équipe|Réussir à plusieurs, compter les uns sur les autres|équipe,collectif,ensemble,coéquipier,à plusieurs,groupe
-lien|Le lien avec les autres|Partager un moment, être avec des gens|partager,amis,convivial,rencontrer,lien,social,gens,moment ensemble
+lien|Le lien avec les autres|Partager un moment, être avec des gens|partager,amis,convivial,rencontrer,lien,social,moment ensemble
 appartenance|L'appartenance|Faire partie d'une communauté, d'un club, d'une histoire commune|communauté,club,supporter,appartenir,famille,tribu,identité
 aider|Aider et transmettre|Être utile à quelqu'un, donner ce que l'on sait|aider,utile,transmettre,donner,enseigner,rendre service,soutenir
 mener|Mener et organiser|Entraîner les autres, décider, coordonner|diriger,mener,leader,organiser,décider,coordonner,manager
 psycho|Comprendre les autres|Lire les émotions, saisir ce que les gens pensent|comprendre les gens,psychologie,émotions des autres,empathie,écouter,bluff
 scene|Être vu|Se produire devant un public, être regardé|public,scène,spectacle,montrer,regardé,applaudi,reconnaissance
 creation|Créer|Faire exister quelque chose qui n'existait pas|créer,création,fabriquer,inventer,construire,produire,faire moi-même
-expression|S'exprimer|Dire ce que l'on ressent, mettre de soi dans ce que l'on fait|exprimer,expression,ressens,dire,personnel,extérioriser
-imagination|L'imagination|Inventer des mondes, des personnages, des possibles|imaginer,imagination,imaginaire,monde,inventer,fantastique,rêver
+expression|S'exprimer|Dire ce que l'on ressent, mettre de soi dans ce que l'on fait|exprimer,expression,ressens,personnel,extérioriser
+imagination|L'imagination|Inventer des mondes, des personnages, des possibles|imaginer,imagination,imaginaire,inventer,fantastique,rêver
 esthetique|La beauté|Chercher ou contempler ce qui est beau, harmonieux|beau,beauté,esthétique,harmonie,élégant,joli,visuel
 mains|Le travail des mains|Toucher la matière, faire de ses mains|mains,manuel,matière,toucher,bricoler,outil
 improvisation|L'improvisation|Réagir dans l'instant, sans filet|improviser,improvisation,spontané,instant,imprévu
@@ -51,10 +51,10 @@ recit|Les histoires|Suivre des personnages, vouloir connaître la suite|histoire
 humour|Le rire|S'amuser, faire rire, être surpris par une chute|rire,humour,drôle,amusant,blague,fun,marrant
 immersion|L'évasion|S'oublier dans un autre monde, perdre la notion du temps|évasion,évader,immersion,plonger,oublier,autre monde,déconnecter
 contemplation|La contemplation|Regarder longuement, s'émerveiller|contempler,contemplation,regarder,émerveiller,admirer,observer en silence
-musique|Le son et le rythme|La musique, les mélodies, le rythme|musique,rythme,mélodie,son,chanson,harmonie musicale
+musique|Le son et le rythme|La musique, les mélodies, le rythme|musique,rythme,mélodie,chanson,harmonie musicale
 technique|Comprendre comment ça marche|Les mécanismes, les outils, la technologie|technique,technologie,mécanisme,comment ça marche,machine,outil,réglage
 soin|Prendre soin|S'occuper d'un être vivant, le voir grandir|prendre soin,s'occuper,soigner,vivant,grandir,animal,plante
-spirituel|Le sens et l'intériorité|Se recentrer, chercher du sens|sens,spirituel,intérieur,recentrer,méditer,profond,âme
+spirituel|Le sens et l'intériorité|Se recentrer, chercher du sens|spirituel,intérieur,recentrer,méditer,profond,âme
 `;
 
 // Les univers relient deux activités qui portent sur la même chose (le football, la musique…),
