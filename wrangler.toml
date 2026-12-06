@@ -1,0 +1,12 @@
+name = "controle-tes-desirs"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# Modèles appelés via OpenRouter. La clé OPENROUTER_API_KEY se règle comme secret dans Cloudflare.
+[vars]
+MODEL_SONNET = "anthropic/claude-sonnet-5.5"
+MODEL_OPUS = "anthropic/claude-opus-5.5"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "5aa3666792d84813a0de722768ae21c1"

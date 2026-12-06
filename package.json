@@ -1,0 +1,12 @@
+{
+  "name": "controle-tes-desirs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/engine.test.mjs",
+    "dev": "wrangler pages dev public --kv KV"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
