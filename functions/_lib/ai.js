@@ -36,12 +36,12 @@ async function appel(env, niveau, systeme, utilisateur, maxTokens) {
       messages: [{ role: 'system', content: systeme }, { role: 'user', content: utilisateur }],
     }),
   });
-  if (!r.ok) throw new Error('openrouter ' + r.status);
+  if (!r.ok) throw new Error('openrouter ' + r.status + ' ' + (await r.text()).slice(0, 300));
   const j = await r.json();
   const txt = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '';
   const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
-  if (a < 0 || b <= a) throw new Error('réponse illisible');
-  return JSON.parse(txt.slice(a, b + 1));
+  if (a < 0 || b <= a) throw new Error('réponse sans JSON, fin : ' + (j.choices && j.choices[0] && j.choices[0].finish_reason) + ' ' + JSON.stringify(j).slice(0, 300));
+  try { return JSON.parse(txt.slice(a, b + 1)); } catch (e) { throw new Error('JSON invalide, fin : ' + j.choices[0].finish_reason + ' ' + txt.slice(-200)); }
 }
 
 const listeSchemas = () => Object.values(SCHEMAS).map(s => `${s.id} : ${s.nom} (${s.desc})`).join('\n');

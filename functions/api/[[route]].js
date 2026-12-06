@@ -12,6 +12,7 @@ const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(b
 const err = (status, message) => json({ erreur: message }, status);
 
 const MAX_DESIRS = 60, MAX_CHEMINS = 15;
+const IA_KO = "L'IA n'a pas pu terminer la rédaction. Réessayez dans un instant.";
 
 function etat(data, env) {
   const desires = data.desires.map(d => {
@@ -232,7 +233,7 @@ export async function onRequest({ request, env, params }) {
           intro: String(r.intro || '').slice(0, 700), conclusion: String(r.conclusion || '').slice(0, 700),
           etapes: p.etapes.map(e => { const x = (r.etapes || []).find(y => y.id === e.id) || {}; return { id: e.id, pourquoi: String(x.pourquoi || '').slice(0, 800), action: String(x.action || '').slice(0, 400), signe: String(x.signe || '').slice(0, 400) }; }),
         };
-      } catch (e) { await S.saveData(env, sess.uid, data); return err(502, "L'IA n'a pas pu rédiger ce chemin. Réessayez dans un instant."); }
+      } catch (e) { console.log('IA', e.message); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
       return fin();
     }
   }
@@ -256,7 +257,7 @@ export async function onRequest({ request, env, params }) {
     try {
       const r = await IA.redigerPortrait(env, contexte);
       data.portrait = { cree: Date.now(), paragraphes: (r.paragraphes || []).slice(0, 4).map(x => String(x).slice(0, 1200)) };
-    } catch (e) { await S.saveData(env, sess.uid, data); return err(502, "L'IA n'a pas pu rédiger ce portrait. Réessayez dans un instant."); }
+    } catch (e) { console.log('IA', e.message); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
     return fin();
   }
 
