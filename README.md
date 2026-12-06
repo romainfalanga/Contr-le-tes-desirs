@@ -32,3 +32,5 @@ Cloudflare Pages, relié à ce dépôt : chaque envoi sur `main` publie le site.
 Les données sont dans un espace KV (liaison `KV`). La clé OpenRouter se règle dans Cloudflare comme
 secret nommé `OPENROUTER_API_KEY` (Pages > controle-tes-desirs > Paramètres > Variables et secrets).
 Sans cette clé, la plateforme fonctionne avec le seul catalogue.
+
+Site : https://controle-tes-desirs.pages.dev
