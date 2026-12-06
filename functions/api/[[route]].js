@@ -48,7 +48,7 @@ async function resoudre(env, data, label, pourquoi, idPropose) {
     if (!IA.iaDisponible(env)) return { erreur: "Ce goût n'est pas encore dans le catalogue, et l'IA qui permet de l'y ajouter n'est pas disponible pour l'instant." };
     if (!IA.consommer(data, 'sonnet')) return { erreur: "Vous avez atteint la limite quotidienne d'ajouts hors catalogue. Réessayez demain." };
     let r;
-    try { r = await IA.classer(env, label, pourquoi); } catch (e) { return { erreur: "L'IA n'a pas pu analyser ce goût. Réessayez dans un instant." }; }
+    try { r = await IA.classer(env, label, pourquoi); } catch (e) { IA.rendre(data, 'sonnet'); return { erreur: "L'IA n'a pas pu analyser ce goût. Réessayez dans un instant." }; }
     if (r.statut === 'refus') return { erreur: "Je n'ai pas reconnu un goût ou une activité dans ce que vous avez écrit." };
     c = { cle, nom: r.nom, famille: 'perso', w: r.w, themes: r.themes, interdit: r.statut === 'sensible' };
     raisons = r.raisons;
@@ -64,7 +64,7 @@ async function raisonsDe(env, data, nom, pourquoi, dejaFait) {
   if (dejaFait || !pourquoi || pourquoi.trim().length < 20 || !IA.iaDisponible(env)) return mots;
   if (!IA.consommer(data, 'sonnet')) return mots;
   // Quand l'IA répond, sa lecture remplace le repérage par mots-clés, moins fiable.
-  try { return await IA.lireRaisons(env, nom, pourquoi); } catch (e) { return mots; }
+  try { return await IA.lireRaisons(env, nom, pourquoi); } catch (e) { IA.rendre(data, 'sonnet'); return mots; }
 }
 
 function ajouterDesir(data, activite, label, intensite, schemas, pourquoi) {
@@ -233,7 +233,7 @@ export async function onRequest({ request, env, params }) {
           intro: String(r.intro || '').slice(0, 700), conclusion: String(r.conclusion || '').slice(0, 700),
           etapes: p.etapes.map(e => { const x = (r.etapes || []).find(y => y.id === e.id) || {}; return { id: e.id, pourquoi: String(x.pourquoi || '').slice(0, 800), action: String(x.action || '').slice(0, 400), signe: String(x.signe || '').slice(0, 400) }; }),
         };
-      } catch (e) { console.log('IA', e.message); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
+      } catch (e) { console.log('IA', e.message); IA.rendre(data, 'opus'); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
       return fin();
     }
   }
@@ -257,7 +257,7 @@ export async function onRequest({ request, env, params }) {
     try {
       const r = await IA.redigerPortrait(env, contexte);
       data.portrait = { cree: Date.now(), paragraphes: (r.paragraphes || []).slice(0, 4).map(x => String(x).slice(0, 1200)) };
-    } catch (e) { console.log('IA', e.message); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
+    } catch (e) { console.log('IA', e.message); IA.rendre(data, 'opus'); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
     return fin();
   }
 

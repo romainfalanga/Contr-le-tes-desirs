@@ -16,6 +16,10 @@ export function quotaRestant(data) {
   const q = data.quota && data.quota.jour === jour() ? data.quota : { jour: jour(), sonnet: 0, opus: 0 };
   return { sonnet: Math.max(0, QUOTA.sonnet - q.sonnet), opus: Math.max(0, QUOTA.opus - q.opus) };
 }
+// Un appel qui échoue ne doit pas compter dans la limite quotidienne.
+export function rendre(data, niveau) {
+  if (data.quota && data.quota[niveau] > 0) data.quota[niveau]--;
+}
 export function consommer(data, niveau) {
   if (!data.quota || data.quota.jour !== jour()) data.quota = { jour: jour(), sonnet: 0, opus: 0 };
   if (data.quota[niveau] >= QUOTA[niveau]) return false;
