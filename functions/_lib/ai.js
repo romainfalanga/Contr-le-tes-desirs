@@ -24,18 +24,20 @@ export function consommer(data, niveau) {
 }
 
 async function appel(env, niveau, systeme, utilisateur, maxTokens) {
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + env.OPENROUTER_API_KEY,
-      'Content-Type': 'application/json',
-      'X-Title': 'Controle tes desirs',
-    },
-    body: JSON.stringify({
-      model: modele(env, niveau), max_tokens: maxTokens, temperature: niveau === 'opus' ? 0.6 : 0,
-      messages: [{ role: 'system', content: systeme }, { role: 'user', content: utilisateur }],
-    }),
+  // Le modèle peut réfléchir avant de répondre, et cette réflexion compte dans la limite de
+  // longueur. On lui demande une réflexion courte et on lui laisse de la marge pour la réponse.
+  const corps = avecReflexion => JSON.stringify({
+    model: modele(env, niveau), max_tokens: maxTokens + (niveau === 'opus' ? 4000 : 1500),
+    ...(avecReflexion ? { reasoning: { effort: 'low' } } : {}),
+    messages: [{ role: 'system', content: systeme }, { role: 'user', content: utilisateur }],
   });
+  const envoyer = avecReflexion => fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.OPENROUTER_API_KEY, 'Content-Type': 'application/json', 'X-Title': 'Controle tes desirs' },
+    body: corps(avecReflexion),
+  });
+  let r = await envoyer(true);
+  if (r.status === 400) r = await envoyer(false);
   if (!r.ok) throw new Error('openrouter ' + r.status + ' ' + (await r.text()).slice(0, 300));
   const j = await r.json();
   const txt = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '';
