@@ -34,3 +34,10 @@ secret nommé `OPENROUTER_API_KEY` (Pages > controle-tes-desirs > Paramètres > 
 Sans cette clé, la plateforme fonctionne avec le seul catalogue.
 
 Site : https://controle-tes-desirs.pages.dev
+
+## Intelligences contextuelles et itinéraires
+
+- **Intelligences contextuelles** : quatorze domaines, chacun décrit par les schémas que l'on y exerce. La personne déclare son niveau (1 à 5). À défaut, le moteur le suppose d'après ses désirs et le temps qu'elle y passe. Une table de synergies indique ce que développer une intelligence apporterait à une autre, déjà forte, et le moteur propose les désirs qui y mènent.
+- **Itinéraires** : la recherche en faisceau garde jusqu'à trois itinéraires nettement différents vers le même désir. Chaque étape indique les schémas déjà aimés et ceux qu'une étape précédente a fait découvrir.
+- **Carte du champ des possibles** et **carte des itinéraires** : dessinées en SVG côté navigateur à partir de l'état renvoyé par l'API.
+- **Changer de direction** : pour un désir à estomper, le moteur propose ce qui porte une partie des mêmes schémas.

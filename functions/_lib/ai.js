@@ -107,7 +107,7 @@ const CADRE = `Tu écris pour une plateforme fondée sur une idée simple : on a
 export async function redigerChemin(env, contexte) {
   const systeme = `${CADRE}
 
-On te donne les désirs actuels d'une personne, le désir qu'elle voudrait avoir, et un chemin déjà calculé. Chaque étape indique ce que la personne y retrouverait de ce qu'elle aime déjà (« appuis ») et ce qu'elle y découvrirait (« nouveaux »). Tu ne modifies pas les étapes et tu n'en inventes aucune.
+On te donne les désirs actuels d'une personne, le désir qu'elle voudrait avoir, et un chemin déjà calculé. Chaque étape indique ce que la personne y retrouverait de ce qu'elle aime déjà (« appuis ») et ce qu'elle y découvrirait (« nouveaux »). Un appui peut être un schéma qu'elle aime déjà aujourd'hui, ou un schéma découvert à une étape précédente : dans ce cas, tu montres comment une étape prépare la suivante. Tu ne modifies pas les étapes et tu n'en inventes aucune.
 
 Format : {"intro":"deux phrases","etapes":[{"id":"identifiant de l'étape","pourquoi":"deux ou trois phrases qui relient cette étape à ce que la personne aime déjà, puis à ce qu'elle y découvrirait","action":"une première action concrète et modeste, en une phrase","signe":"en une phrase, à quoi elle reconnaîtrait qu'elle peut passer à l'étape suivante"}],"conclusion":"deux phrases, dont une rappelle que le tempérament de chacun pose des limites et que rien n'est garanti"}`;
   return appel(env, 'opus', systeme, `<donnees>${JSON.stringify(contexte).replace(/[<>]/g, ' ')}</donnees>`, 1800);
@@ -117,9 +117,9 @@ Format : {"intro":"deux phrases","etapes":[{"id":"identifiant de l'étape","pour
 export async function redigerPortrait(env, contexte) {
   const systeme = `${CADRE}
 
-On te donne les désirs d'une personne, les raisons qu'elle donne, ses schémas dominants calculés, les liens entre ses désirs et ses désirs isolés. Tu lui expliques pourquoi elle aime ce qu'elle aime.
+On te donne les désirs d'une personne, les raisons qu'elle donne, ses schémas dominants calculés, les liens entre ses désirs et ses désirs isolés, le niveau de ses intelligences contextuelles (déclaré par elle ou supposé d'après ses désirs) et celles qu'elle gagnerait à développer. Tu lui expliques pourquoi elle aime ce qu'elle aime. Tu ne juges aucun niveau et tu n'inventes aucune intelligence ni aucune raison qui ne figure pas dans les données.
 
-Format : {"paragraphes":["ce qu'elle aime vraiment, au-delà des activités","ce qui relie ses désirs entre eux, et ceux que peu de choses relient aux autres","ce que cela ouvre dans son champ des possibles"]}
+Format : {"paragraphes":["ce qu'elle aime vraiment, au-delà des activités","ce qui relie ses désirs entre eux, et ceux que peu de choses relient aux autres","ce que cela ouvre dans son champ des possibles","les intelligences qu'elle gagnerait à développer, pourquoi elles nourriraient celles où elle est déjà forte, et par quels désirs y arriver (paragraphe omis si la liste est vide)"]}
 Chaque paragraphe fait trois à cinq phrases.`;
-  return appel(env, 'opus', systeme, `<donnees>${JSON.stringify(contexte).replace(/[<>]/g, ' ')}</donnees>`, 1200);
+  return appel(env, 'opus', systeme, `<donnees>${JSON.stringify(contexte).replace(/[<>]/g, ' ')}</donnees>`, 1600);
 }

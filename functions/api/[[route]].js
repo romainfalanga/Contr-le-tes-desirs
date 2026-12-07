@@ -1,8 +1,8 @@
 // API de la plateforme. Chaque réponse d'une personne connectée renvoie son état complet,
 // recalculé par le moteur : désirs, champ des possibles, liens, chemins.
 
-import { SCHEMAS, THEMES, ACTIVITIES, FAMILLES } from '../_lib/catalog.js';
-import { norm, matchActivity, keywordSchemas, fieldOf, insight, findPath, activityOf } from '../_lib/engine.js';
+import { SCHEMAS, THEMES, ACTIVITIES, FAMILLES, DOMAINES } from '../_lib/catalog.js';
+import { norm, matchActivity, keywordSchemas, fieldOf, insight, findRoutes, activityOf, intelligences, orientation, redirections } from '../_lib/engine.js';
 import * as S from '../_lib/store.js';
 import * as IA from '../_lib/ai.js';
 
@@ -19,7 +19,7 @@ function etat(data, env) {
     const a = activityOf(d, data.customs);
     return {
       id: d.id, label: d.label, activite: d.activite, nom: a ? a.nom : d.label, famille: a ? a.famille : 'perso',
-      intensite: d.intensite, schemas: d.schemas || [], pourquoi: d.pourquoi || '', estomper: !!d.estomper,
+      intensite: d.intensite, temps: d.temps || 2, schemas: d.schemas || [], pourquoi: d.pourquoi || '', estomper: !!d.estomper,
       sensible: !!(a && a.interdit),
       contenu: a ? Object.entries(a.w).sort((x, y) => y[1] - x[1]).map(([id, w]) => ({ id, w })) : [],
     };
@@ -28,6 +28,9 @@ function etat(data, env) {
     desires, aversions: data.aversions,
     champ: fieldOf(data.desires, data.customs, data.aversions),
     lecture: insight(data.desires, data.customs, data.aversions),
+    intelligences: intelligences(data.desires, data.customs, data.aversions, data.intelligences),
+    orientation: orientation(data.desires, data.customs, data.aversions),
+    redirections: redirections(data.desires, data.customs, data.aversions),
     chemins: data.paths, portrait: data.portrait,
     ia: IA.iaDisponible(env), quota: IA.quotaRestant(data),
   };
@@ -81,8 +84,20 @@ function ajouterDesir(data, activite, label, intensite, schemas, pourquoi) {
 }
 
 function calculer(data, cibleId) {
-  const r = findPath(data.desires, cibleId, data.customs, data.aversions);
-  return r;
+  return findRoutes(data.desires, cibleId, data.customs, data.aversions);
+}
+
+// Les chemins tracés avant l'arrivée des itinéraires multiples n'avaient qu'une suite d'étapes.
+function migrer(data) {
+  for (const p of data.paths) {
+    if (!p.routes) {
+      p.routes = [{ etiquette: 'Le plus naturel', etapes: p.etapes || [], partArrivee: p.partArrivee, recit: p.recit || null }];
+      delete p.etapes; delete p.recit; delete p.partArrivee;
+    }
+    if (!(p.choisi >= 0 && p.choisi < p.routes.length)) p.choisi = 0;
+  }
+  if (!data.intelligences) data.intelligences = {};
+  return data;
 }
 
 export async function onRequest({ request, env, params }) {
@@ -102,6 +117,7 @@ export async function onRequest({ request, env, params }) {
     return json({
       schemas: Object.values(SCHEMAS).map(s => ({ id: s.id, nom: s.nom, desc: s.desc })),
       univers: THEMES, familles: FAMILLES,
+      domaines: Object.values(DOMAINES).map(d => ({ id: d.id, nom: d.nom, desc: d.desc })),
       activites: Object.values(ACTIVITIES).map(a => ({ id: a.id, nom: a.nom, famille: a.famille })),
     }, 200, { 'Cache-Control': 'public, max-age=300' });
   }
@@ -114,7 +130,7 @@ export async function onRequest({ request, env, params }) {
     if (!await S.limiter(env, 'ins:' + ip, 8, 3600)) return err(429, 'Trop de tentatives. Réessayez plus tard.');
     const user = await S.createUser(env, email, mdp);
     if (!user) return err(409, 'Un compte existe déjà avec cette adresse.');
-    return json({ ok: true, email, etat: etat(S.vide(), env) }, 200, { 'Set-Cookie': await S.openSession(env, user) });
+    return json({ ok: true, email, etat: etat(migrer(S.vide()), env) }, 200, { 'Set-Cookie': await S.openSession(env, user) });
   }
 
   if (route === '/connexion' && method === 'POST') {
@@ -122,7 +138,7 @@ export async function onRequest({ request, env, params }) {
     if (!await S.limiter(env, 'con:' + email, 10, 900)) return err(429, 'Trop de tentatives. Réessayez dans quelques minutes.');
     const user = await S.checkUser(env, email, String(body.motDePasse || ''));
     if (!user) return err(401, 'Adresse ou mot de passe incorrect.');
-    return json({ ok: true, email, etat: etat(await S.loadData(env, user.id), env) }, 200, { 'Set-Cookie': await S.openSession(env, user) });
+    return json({ ok: true, email, etat: etat(migrer(await S.loadData(env, user.id)), env) }, 200, { 'Set-Cookie': await S.openSession(env, user) });
   }
 
   if (route === '/deconnexion' && method === 'POST') {
@@ -131,7 +147,7 @@ export async function onRequest({ request, env, params }) {
 
   const sess = await S.sessionOf(env, request);
   if (!sess) return err(401, 'Non connecté.');
-  const data = await S.loadData(env, sess.uid);
+  const data = migrer(await S.loadData(env, sess.uid));
   const fin = async (extra = {}) => { await S.saveData(env, sess.uid, data); return json({ ok: true, email: sess.email, etat: etat(data, env), ...extra }); };
 
   if (route === '/moi' && method === 'GET') return json({ ok: true, email: sess.email, etat: etat(data, env) });
@@ -149,6 +165,7 @@ export async function onRequest({ request, env, params }) {
     if (data.desires.some(d => d.activite === r.id)) return err(409, `« ${a.nom} » fait déjà partie de vos désirs.`);
     const raisons = [...new Set([...(r.raisons || []), ...await raisonsDe(env, data, a.nom, String(body.pourquoi || ''), r.iaFaite)])];
     const d = ajouterDesir(data, r.id, body.label, body.intensite, raisons, body.pourquoi);
+    if (body.temps != null) d.temps = Math.max(1, Math.min(3, Number(body.temps) || 2));
     return fin({ ajoute: d.id });
   }
 
@@ -159,6 +176,7 @@ export async function onRequest({ request, env, params }) {
     if (method === 'DELETE') { data.desires = data.desires.filter(x => x !== d); return fin(); }
     if (method === 'PUT') {
       const a = activityOf(d, data.customs);
+      if (body.temps != null) d.temps = Math.max(1, Math.min(3, Number(body.temps) || 2));
       if (body.intensite != null) d.intensite = Math.max(1, Math.min(5, Number(body.intensite) || 3));
       if (Array.isArray(body.schemas)) d.schemas = [...new Set(body.schemas)].filter(s => SCHEMAS[s]).slice(0, 20);
       if (body.estomper != null) d.estomper = (a && a.interdit) ? true : !!body.estomper;
@@ -173,6 +191,13 @@ export async function onRequest({ request, env, params }) {
 
   if (route === '/aversions' && method === 'PUT') {
     data.aversions = [...new Set(body.liste || [])].filter(s => SCHEMAS[s]).slice(0, 15);
+    return fin();
+  }
+
+  if (route === '/intelligences' && method === 'PUT') {
+    const n = Number(body.niveau);
+    if (!DOMAINES[body.id]) return err(400, 'Intelligence inconnue.');
+    if (n >= 1 && n <= 5) data.intelligences[body.id] = Math.round(n); else delete data.intelligences[body.id];
     return fin();
   }
 
@@ -192,7 +217,7 @@ export async function onRequest({ request, env, params }) {
     const c = calculer(data, r.id);
     if (c.erreur === 'cible_refusee') { await S.saveData(env, sess.uid, data); return err(422, "Cette plateforme ne trace pas de chemin vers un désir qui fait du tort, à soi ou aux autres. Vous pouvez en revanche l'ajouter à vos désirs pour le laisser s'estomper."); }
     if (c.dejaAime) return err(409, `« ${c.cible.nom} » fait déjà partie de vos désirs.`);
-    data.paths.unshift({ id: S.randomHex(6), cree: Date.now(), recit: null, ...c });
+    data.paths.unshift({ id: S.randomHex(6), cree: Date.now(), choisi: 0, ...c });
     return fin();
   }
 
@@ -201,15 +226,21 @@ export async function onRequest({ request, env, params }) {
     const p = data.paths.find(x => x.id === m[1]);
     if (!p) return err(404, 'Chemin introuvable.');
     if (!m[2] && method === 'DELETE') { data.paths = data.paths.filter(x => x !== p); return fin(); }
+    const r = p.routes[p.choisi];
     if (m[2] === '/recalcul' && method === 'POST') {
       const c = calculer(data, p.cible.id);
       if (c.erreur) return err(422, 'Ce chemin ne peut plus être calculé.');
-      if (c.dejaAime) { Object.assign(p, { etapes: [], atteint: true, dejaAime: true, recit: null }); return fin(); }
-      Object.assign(p, c, { recit: null, dejaAime: false, direct: !!c.direct });
+      Object.assign(p, c, { choisi: 0, dejaAime: !!c.dejaAime, direct: !!c.direct });
+      return fin();
+    }
+    if (m[2] === '/choix' && method === 'POST') {
+      const i = Number(body.index);
+      if (!(i >= 0 && i < p.routes.length)) return err(400, 'Itinéraire invalide.');
+      p.choisi = i;
       return fin();
     }
     if (m[2] === '/etape' && method === 'POST') {
-      const e = p.etapes[Number(body.index)];
+      const e = r.etapes[Number(body.index)];
       if (!e || !['a_faire', 'en_cours', 'aime'].includes(body.statut)) return err(400, 'Étape invalide.');
       e.statut = body.statut;
       // Une chose devient un désir lorsque la personne en fait l'expérience et constate qu'elle l'aime.
@@ -218,20 +249,20 @@ export async function onRequest({ request, env, params }) {
     }
     if (m[2] === '/recit' && method === 'POST') {
       if (!IA.iaDisponible(env)) return err(503, "L'IA n'est pas disponible pour l'instant.");
-      if (!p.etapes.length) return err(400, 'Ce chemin ne comporte aucune étape.');
+      if (!r.etapes.length) return err(400, 'Cet itinéraire ne comporte aucune étape.');
       if (!IA.consommer(data, 'opus')) return err(429, 'Vous avez atteint la limite quotidienne de rédactions. Réessayez demain.');
       const nomS = id => SCHEMAS[id] ? SCHEMAS[id].nom : id;
       const contexte = {
         desirs_actuels: data.desires.filter(d => !d.estomper).map(d => ({ nom: d.label, intensite_sur_5: d.intensite, raisons_donnees: d.pourquoi, ce_qu_elle_y_aime: (d.schemas || []).map(nomS) })),
         desir_vise: p.cible.nom, chemin_complet: p.atteint,
-        etapes: p.etapes.map(e => ({ id: e.id, nom: e.nom, est_le_desir_vise: e.cible, appuis: e.appuis.map(x => ({ schema: nomS(x.id), deja_aime_dans: x.via })), univers_commun: (e.univers || []).map(t => THEMES[t]), nouveaux: e.nouveaux.map(nomS) })),
+        etapes: r.etapes.map(e => ({ id: e.id, nom: e.nom, est_le_desir_vise: e.cible, appuis: e.appuis.map(x => x.etape ? { schema: nomS(x.id), decouvert_a_l_etape: x.etape } : { schema: nomS(x.id), deja_aime_dans: x.via }), univers_commun: (e.univers || []).map(t => THEMES[t]), nouveaux: e.nouveaux.map(nomS) })),
         limites_de_temperament: (p.limites || []).map(nomS),
       };
       try {
-        const r = await IA.redigerChemin(env, contexte);
-        p.recit = {
-          intro: String(r.intro || '').slice(0, 700), conclusion: String(r.conclusion || '').slice(0, 700),
-          etapes: p.etapes.map(e => { const x = (r.etapes || []).find(y => y.id === e.id) || {}; return { id: e.id, pourquoi: String(x.pourquoi || '').slice(0, 800), action: String(x.action || '').slice(0, 400), signe: String(x.signe || '').slice(0, 400) }; }),
+        const x = await IA.redigerChemin(env, contexte);
+        r.recit = {
+          intro: String(x.intro || '').slice(0, 700), conclusion: String(x.conclusion || '').slice(0, 700),
+          etapes: r.etapes.map(e => { const y = (x.etapes || []).find(z => z.id === e.id) || {}; return { id: e.id, pourquoi: String(y.pourquoi || '').slice(0, 800), action: String(y.action || '').slice(0, 400), signe: String(y.signe || '').slice(0, 400) }; }),
         };
       } catch (e) { console.log('IA', e.message); IA.rendre(data, 'opus'); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
       return fin();
@@ -247,16 +278,19 @@ export async function onRequest({ request, env, params }) {
     const L = insight(data.desires, data.customs, data.aversions);
     const nomD = id => (data.desires.find(d => d.id === id) || {}).label;
     const C = fieldOf(data.desires, data.customs, data.aversions);
+    const I = intelligences(data.desires, data.customs, data.aversions, data.intelligences);
     const contexte = {
       desirs: actifs.map(d => ({ nom: d.label, intensite_sur_5: d.intensite, raisons_donnees: d.pourquoi, ce_qu_elle_y_aime: (d.schemas || []).map(nomS) })),
       schemas_dominants: L.dominants.map(x => ({ schema: nomS(x.id), force: x.force, present_dans: x.via })),
       liens: L.liens.slice(0, 12).map(l => ({ entre: [nomD(l.a), nomD(l.b)], schemas_communs: l.schemas.map(nomS) })),
       desirs_isoles: L.isoles.map(nomD),
       champ_des_possibles: C.champ.slice(0, 8).map(x => x.nom),
+      intelligences_contextuelles: I.domaines.filter(x => x.niveau != null).map(x => ({ nom: x.nom, niveau_sur_1: x.niveau, declare_par_la_personne: x.declare != null })),
+      intelligences_a_developper: I.gains.map(g => ({ nom: g.nom, nourrirait: g.nourrit.map(n => ({ intelligence_deja_forte: n.nom, raison: n.raison })), desirs_qui_y_menent: g.pistes.map(x => x.nom) })),
     };
     try {
       const r = await IA.redigerPortrait(env, contexte);
-      data.portrait = { cree: Date.now(), paragraphes: (r.paragraphes || []).slice(0, 4).map(x => String(x).slice(0, 1200)) };
+      data.portrait = { cree: Date.now(), paragraphes: (r.paragraphes || []).slice(0, 5).map(x => String(x).slice(0, 1200)) };
     } catch (e) { console.log('IA', e.message); IA.rendre(data, 'opus'); await S.saveData(env, sess.uid, data); return json({ erreur: IA_KO, detail: String(e.message).slice(0, 400) }, 502); }
     return fin();
   }

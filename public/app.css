@@ -13,11 +13,20 @@ a { color: var(--bien); }
 .attente { text-align: center; padding: 4rem 1rem; color: var(--ink-2); }
 
 .top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
-.top-in { width: min(100% - 2rem, 62rem); margin-inline: auto; display: flex; align-items: center; gap: 0.5rem 1.5rem; flex-wrap: wrap; min-height: 3.25rem; padding: 0.3rem 0; }
-.brand { font-weight: 600; font-size: 1.1em; margin-right: auto; }
-.tabs { display: flex; gap: 0.2rem 1.1rem; flex-wrap: wrap; }
-.tabs button { background: none; border: 0; padding: 0.4rem 0; color: var(--ink-2); cursor: pointer; }
-.tabs button[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--mal); }
+.top-in { width: min(100% - 2rem, 62rem); margin-inline: auto; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 3.25rem auto; align-items: center; column-gap: 1.5rem; }
+.brand { font-weight: 600; font-size: 1.1em; }
+.menu-btn { display: inline-flex; align-items: center; gap: 0.55rem; background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 0 0.8rem; min-height: 2.5rem; cursor: pointer; }
+.tabs { display: none; grid-column: 1 / -1; padding: 0.2rem 0 0.7rem; }
+.tabs.ouvert { display: grid; }
+.tabs button { background: none; border: 0; border-top: 1px solid var(--rule); padding: 0.75rem 0.1rem; color: var(--ink-2); cursor: pointer; text-align: left; }
+.tabs button[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--mal); padding-left: 0.8rem; }
+@media (min-width: 58rem) {
+  .top-in { grid-template-rows: 3.25rem; }
+  .menu-btn { display: none; }
+  .tabs, .tabs.ouvert { display: flex; grid-column: auto; gap: 1.2rem; padding: 0; }
+  .tabs button { border: 0; padding: 0.4rem 0; }
+  .tabs button[aria-current] { font-weight: 400; box-shadow: inset 0 -2px 0 var(--mal); padding-left: 0; }
+}
 .lien { background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 
 main { width: min(100% - 2rem, 46rem); margin: 0 auto; padding: 1.75rem 0 5rem; }
@@ -77,3 +86,57 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .accueil ol { padding-left: 1.2rem; margin: 0 0 1.8rem; }
 .accueil li { margin-bottom: 0.4rem; }
 .vide { color: var(--ink-2); padding: 1rem 0; }
+
+.selects { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.selects select { width: auto; max-width: 100%; }
+.pistes { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.pistes li { display: flex; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.nourrit, .pont { margin: 0.5rem 0 0; }
+.fleche { color: var(--mal); font-weight: 600; }
+.chemin .pont { color: var(--ink); }
+
+.crans { display: flex; gap: 0.4rem; margin: 0.5rem 0 0.4rem; }
+.cran { flex: 1; max-width: 4rem; min-height: 2.5rem; border: 1px solid var(--rule); background: none; border-radius: 6px; cursor: pointer; }
+.cran[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.jauge.double { position: relative; height: 8px; }
+.jauge.double i { position: absolute; left: 0; top: 0; border-radius: 3px; }
+.jauge.double i.deduit { background: var(--rule); }
+.intel .meta { margin: 0.2rem 0 0; }
+
+.figure { margin: 1rem 0; }
+.figure svg { display: block; width: 100%; height: auto; max-width: 34rem; margin-inline: auto; font-family: var(--serif); }
+.figure figcaption { font-size: 0.88em; color: var(--ink-2); text-align: center; margin-top: 0.4rem; }
+.leg { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0.5rem; }
+.leg .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.dot.proche { fill: var(--bien); background: var(--bien); }
+.dot.champ { fill: var(--blanc); stroke: var(--bien); stroke-width: 2.5; background: var(--blanc); box-shadow: inset 0 0 0 2.5px var(--bien); }
+.dot.un_pas { fill: var(--blanc); stroke: var(--ink-2); stroke-width: 1.5; background: var(--blanc); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.carte-champ .anneau { fill: none; stroke: var(--rule); stroke-dasharray: 3 4; }
+.carte-champ .sep line { stroke: var(--rule); stroke-width: 0.6; }
+.carte-champ .centre { fill: var(--ink); }
+.carte-champ .centre-t { fill: var(--paper); font-size: 12px; }
+.carte-champ .centre-n { fill: var(--paper); font-size: 13px; font-weight: 600; }
+.carte-champ .familles text { font-size: 15px; fill: var(--ink-2); }
+.carte-champ .pt { cursor: pointer; outline: none; }
+.carte-champ .zone-clic { fill: transparent; }
+.carte-champ .pt.sel .dot { fill: var(--mal); stroke: var(--mal); }
+.carte-champ .pt:focus-visible .zone-clic { stroke: var(--bien); stroke-width: 2; }
+#fiche-sel { border-color: var(--mal); }
+
+.carte-iti { max-width: 26rem !important; }
+.carte-iti text { font-size: 10.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; stroke-linejoin: round; }
+.carte-iti text.borne { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.carte-iti .iti { cursor: pointer; }
+.carte-iti .trace { fill: none; stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
+.carte-iti .noeud { fill: var(--blanc); stroke: var(--ink-2); stroke-width: 2; }
+.carte-iti .iti.choisi .trace { stroke: var(--mal); stroke-width: 4; }
+.carte-iti .iti.choisi .noeud { stroke: var(--mal); }
+.carte-iti .iti.choisi text { fill: var(--ink); }
+.carte-iti .noeud.aime { fill: var(--bien); stroke: var(--bien); }
+.carte-iti .depart { fill: var(--ink); }
+.carte-iti .arrivee { fill: var(--mal); }
+.itis { display: grid; gap: 0.5rem; margin: 0.6rem 0 1rem; }
+@media (min-width: 40rem) { .itis { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.iti-btn { text-align: left; background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.75rem; cursor: pointer; display: grid; gap: 0.1rem; }
+.iti-btn span { font-size: 0.88em; color: var(--ink-2); }
+.iti-btn[aria-pressed=true] { border-color: var(--mal); box-shadow: inset 3px 0 0 var(--mal); background: var(--paper); }

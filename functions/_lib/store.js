@@ -71,7 +71,7 @@ export async function closeSession(env, request) {
   return `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 }
 
-export const vide = () => ({ desires: [], aversions: [], paths: [], customs: {}, portrait: null, quota: { jour: '', sonnet: 0, opus: 0 } });
+export const vide = () => ({ desires: [], aversions: [], paths: [], customs: {}, intelligences: {}, portrait: null, quota: { jour: '', sonnet: 0, opus: 0 } });
 
 export async function loadData(env, uid) {
   return { ...vide(), ...(await env.KV.get('data:' + uid, 'json') || {}) };

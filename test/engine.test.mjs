@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ACTIVITIES, SCHEMAS } from '../functions/_lib/catalog.js';
-import { findPath, fieldOf, insight, matchActivity, keywordSchemas } from '../functions/_lib/engine.js';
+import { findRoutes, intelligences, redirections, findPath, fieldOf, insight, matchActivity, keywordSchemas } from '../functions/_lib/engine.js';
 
 const d = (activite, intensite = 5, schemas = []) => ({ id: activite, activite, label: ACTIVITIES[activite].nom, intensite, schemas });
 console.log(Object.keys(ACTIVITIES).length, 'activités,', Object.keys(SCHEMAS).length, 'schémas');
@@ -31,4 +31,14 @@ console.log(keywordSchemas("j'aime gagner et progresser avec mes amis"));
 // Aversion : un chemin n'impose jamais une étape dominée par un schéma rejeté.
 const av = findPath(foot, 'echecs', {}, ['tactique']);
 assert.ok(av.limites.includes('tactique'));
+// Plusieurs itinéraires nettement différents mènent au même désir.
+const gps = findRoutes(foot, 'echecs');
+assert.ok(gps.routes.length >= 2);
+assert.ok(gps.routes.every(r => r.etapes.at(-1).id === 'echecs'));
+assert.ok(gps.routes[0].etapes.some(e => e.appuis.some(a => a.etape)), 'une étape doit s\'appuyer sur un schéma découvert à une étape précédente');
+// L'exemple donné : forte en philosophie, faible en émotionnel et en psychologique.
+const I = intelligences([d('philosophie')], {}, [], { philosophique: 5, emotionnelle: 1, psychologique: 1 });
+assert.deepEqual(I.gains.slice(0, 2).map(g => g.id).sort(), ['emotionnelle', 'psychologique']);
+assert.ok(I.gains[0].nourrit.some(n => n.id === 'philosophique') && I.gains[0].pistes.length);
+assert.ok(redirections([d('football'), { ...d('jv_competitif'), estomper: true }]).jv_competitif.length);
 console.log('OK');

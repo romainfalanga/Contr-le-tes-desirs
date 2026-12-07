@@ -260,3 +260,107 @@ function parseActivities() {
 }
 
 export const ACTIVITIES = parseActivities();
+
+// Les intelligences contextuelles : chaque domaine est décrit par les schémas que l'on y exerce.
+// id | nom | description | schémas (nom+poids)
+const DOMAINES_SRC = `
+emotionnelle|émotionnelle|Reconnaître ce que l'on ressent, et ce que ressentent les autres|emotion3 expression3 psycho2 lien2 soin2 spirituel1
+psychologique|psychologique|Comprendre pourquoi les gens pensent et agissent comme ils le font|psycho3 recit2 analyse1 anticipation1 aider1
+sociale|sociale|Créer des liens, coopérer, trouver sa place dans un groupe|equipe3 lien3 mener3 appartenance2 aider2 humour1
+philosophique|philosophique|Manier des idées, interroger le sens des choses|reflexion3 abstraction3 spirituel2 langage1 analyse1 apprentissage1
+logique|logique et mathématique|Raisonner pas à pas, résoudre des problèmes formels|logique3 abstraction2 precision1 determinisme1 reflexion1
+strategique|stratégique|Prévoir, planifier, s'adapter à un adversaire ou à une situation|strategie3 tactique3 anticipation3 plan_reussi2 controle1
+verbale|verbale|Trouver les mots, raconter, convaincre|langage3 recit2 expression1 humour1
+corporelle|corporelle|Maîtriser son corps, ses gestes et son effort|effort3 adresse3 endurance2 vitesse2
+manuelle|technique et manuelle|Fabriquer, réparer, comprendre comment les choses fonctionnent|mains3 technique3 precision2 creation1
+artistique|artistique|Créer, imaginer, percevoir ce qui est beau|esthetique3 creation3 imagination3 expression2
+musicale|musicale|Entendre, jouer, sentir le rythme|musique3 improvisation1
+vivant|du vivant|Comprendre la nature, les animaux, les plantes, et en prendre soin|nature3 soin3 contemplation2
+scientifique|scientifique|Observer, expliquer, chercher les causes|analyse3 apprentissage3 curiosite2 technique1 logique1
+pratique|pratique|S'organiser, gérer, mener un projet à son terme|controle3 plan_reussi3 regularite2 mener1 autonomie1
+`;
+
+// Ce que développer une intelligence apporterait à une autre, déjà forte.
+// intelligence à développer > intelligence déjà forte | force (1 à 3) | raison
+const SYNERGIES_SRC = `
+emotionnelle>philosophique|3|Une réflexion sur l'être humain resterait incomplète sans la connaissance de ce que les gens ressentent.
+psychologique>philosophique|3|Comprendre pourquoi les gens agissent comme ils le font donnerait à vos idées un terrain où se vérifier.
+verbale>philosophique|2|Une idée ne devient précise qu'au moment où l'on trouve les mots pour la dire.
+logique>philosophique|2|La rigueur du raisonnement permettrait de vérifier qu'une idée tient debout.
+scientifique>philosophique|2|Les faits observés donneraient des points d'appui à votre réflexion.
+philosophique>emotionnelle|2|Mettre des idées sur ce que vous ressentez permettrait de le regarder avec plus de recul.
+psychologique>emotionnelle|3|Savoir d'où vient une émotion aiderait à mieux la reconnaître, chez vous comme chez les autres.
+verbale>emotionnelle|2|Nommer une émotion avec justesse est déjà une manière de la comprendre.
+corporelle>emotionnelle|2|Les émotions se manifestent d'abord dans le corps, et le connaître aiderait à les repérer plus tôt.
+artistique>emotionnelle|2|La création offre un moyen d'exprimer ce que les mots ne suffisent pas à dire.
+musicale>emotionnelle|2|La musique fait ressentir des nuances d'émotion que l'on apprend ensuite à distinguer.
+sociale>emotionnelle|2|C'est au contact des autres que l'on rencontre le plus d'émotions à comprendre.
+vivant>emotionnelle|1|Prendre soin d'un être vivant exerce l'attention à ce qu'il éprouve.
+emotionnelle>psychologique|3|On comprend mieux le comportement de quelqu'un lorsque l'on perçoit ce qu'il ressent.
+philosophique>psychologique|2|Les grandes questions sur l'être humain donneraient un cadre à ce que vous observez chez les autres.
+sociale>psychologique|2|Plus on fréquente de personnes différentes, plus on dispose de cas pour comprendre les autres.
+verbale>psychologique|1|Les récits donnent accès à l'intérieur de personnages très différents de soi.
+scientifique>psychologique|1|L'habitude de chercher les causes s'applique aussi aux comportements.
+emotionnelle>sociale|3|Percevoir ce que ressent l'autre permettrait d'ajuster ce que l'on dit et ce que l'on fait.
+psychologique>sociale|3|Comprendre ce que les gens attendent rendrait vos relations plus simples.
+verbale>sociale|2|Bien s'exprimer évite une grande part des malentendus.
+pratique>sociale|2|Un groupe tient mieux lorsque quelqu'un sait l'organiser.
+strategique>sociale|1|Voir où un groupe veut aller aiderait à l'y conduire.
+psychologique>strategique|3|Anticiper ce que fera l'autre dépend en grande partie de ce que l'on comprend de lui.
+logique>strategique|2|Un plan gagne à être vérifié pas à pas.
+pratique>strategique|2|Un plan ne vaut que s'il est mené jusqu'au bout.
+emotionnelle>strategique|1|Garder la tête froide sous la pression fait partie de la décision.
+sociale>strategique|1|Beaucoup de stratégies se jouent à plusieurs.
+logique>scientifique|3|Les sciences s'écrivent en grande partie dans le langage de la logique et des mathématiques.
+manuelle>scientifique|2|Manipuler et expérimenter rendrait concret ce que la théorie décrit.
+vivant>scientifique|2|L'observation du vivant est un terrain immense pour la curiosité scientifique.
+philosophique>scientifique|1|Se demander ce que l'on sait vraiment aiderait à mieux poser les questions.
+pratique>scientifique|1|Une recherche demande de l'organisation et de la constance.
+scientifique>logique|2|Les sciences donneraient à vos raisonnements des problèmes réels à résoudre.
+philosophique>logique|1|La réflexion sur les idées donnerait un sens aux raisonnements formels.
+strategique>logique|1|Les jeux de stratégie sont un terrain d'exercice pour le raisonnement.
+musicale>logique|1|La musique repose sur des structures et des proportions que l'esprit logique reconnaît.
+logique>manuelle|2|Raisonner pas à pas aiderait à trouver d'où vient une panne.
+scientifique>manuelle|2|Comprendre les principes permettrait d'aller plus loin que les gestes appris.
+artistique>manuelle|2|Le sens des formes donnerait de la valeur à ce que vous fabriquez.
+pratique>manuelle|1|Un ouvrage demande d'être préparé et organisé.
+manuelle>artistique|2|La maîtrise des outils et de la matière élargirait ce que vous pouvez créer.
+emotionnelle>artistique|3|Une œuvre touche lorsqu'elle porte une émotion comprise.
+musicale>artistique|1|Le rythme et l'harmonie se retrouvent dans toutes les formes d'art.
+verbale>artistique|1|Les récits nourrissent l'imagination.
+pratique>artistique|2|Mener une création à son terme demande de l'organisation.
+vivant>artistique|1|La nature est une source inépuisable de formes et de couleurs.
+emotionnelle>musicale|2|Interpréter une musique suppose de sentir l'émotion qu'elle porte.
+corporelle>musicale|1|Le rythme passe par le corps avant de passer par l'instrument.
+logique>musicale|1|Comprendre la structure d'un morceau aiderait à le retenir et à le composer.
+emotionnelle>verbale|2|Les mots portent davantage lorsqu'ils disent quelque chose de ressenti.
+psychologique>verbale|2|Savoir à qui l'on parle permettrait de mieux choisir ses mots.
+philosophique>verbale|1|Avoir des idées claires donne quelque chose à dire.
+artistique>verbale|1|L'imagination donne de la matière à ce que l'on raconte.
+strategique>corporelle|2|Dans la plupart des sports, bien lire la situation compte autant que le geste.
+emotionnelle>corporelle|1|Savoir gérer la pression change un geste au moment décisif.
+vivant>corporelle|1|Le plein air offre au corps un terrain plus varié.
+pratique>corporelle|1|La régularité fait progresser plus sûrement que l'intensité.
+scientifique>vivant|2|Savoir comment fonctionne le vivant permettrait de mieux en prendre soin.
+manuelle>vivant|1|Jardiner, construire ou soigner demandent des gestes sûrs.
+strategique>pratique|2|Voir loin aiderait à choisir ce qui mérite d'être organisé.
+sociale>pratique|2|La plupart des projets se mènent avec d'autres personnes.
+logique>pratique|1|Décomposer un problème rend un projet plus simple à conduire.
+`;
+
+function parseDomaines() {
+  const out = {};
+  for (const line of DOMAINES_SRC.trim().split('\n')) {
+    const [id, nom, desc, sch] = line.split('|');
+    out[id] = { id, nom, desc, w: parseWeights(sch) };
+  }
+  return out;
+}
+export const DOMAINES = parseDomaines();
+
+export const SYNERGIES = SYNERGIES_SRC.trim().split('\n').map(line => {
+  const [paire, force, raison] = line.split('|');
+  const [de, vers] = paire.split('>');
+  if (!DOMAINES[de] || !DOMAINES[vers]) throw new Error('domaine inconnu : ' + paire);
+  return { de, vers, force: Number(force), raison };
+});
